@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TECH.C. 入学説明会 TECHクイズ</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="utility-bar" aria-label="画面設定">
+    <button id="presentationButton" class="utility-button" type="button" aria-pressed="false">プレゼンモード</button>
+    <button id="fullscreenButton" class="utility-button" type="button">全画面表示</button>
+    <button id="muteButton" class="utility-button" type="button" aria-pressed="false">効果音 ON</button>
+  </div>
+
+  <main class="quiz-shell">
+    <header class="quiz-header">
+      <p class="eyebrow">NEW STUDENT QUIZ</p>
+      <h1>TECH.C. 紹介クイズ</h1>
+    </header>
+
+    <section id="startScreen" class="start-screen">
+      <div class="team-field">
+        <label for="teamName">グループ名（チーム名）</label>
+        <input id="teamName" type="text" maxlength="30" placeholder="例：テックチーム" autocomplete="off">
+      </div>
+
+      <div class="team-field">
+        <label for="sessionCode">開催回コード</label>
+        <input id="sessionCode" type="text" maxlength="64" placeholder="例：tech-2026" autocomplete="off">
+      </div>
+
+      <div class="setup-grid">
+        <fieldset class="setup-card">
+          <legend>出題コース</legend>
+          <label><input type="radio" name="course" value="short" checked>ショートコース（5問）</label>
+          <label><input type="radio" name="course" value="all">全問コース</label>
+        </fieldset>
+
+        <fieldset class="setup-card">
+          <legend>出題順</legend>
+          <label class="switch-label">
+            <input id="shuffleToggle" type="checkbox">
+            シャッフルする
+          </label>
+        </fieldset>
+
+        <fieldset class="setup-card">
+          <legend>グループ相談タイマー</legend>
+          <label class="switch-label">
+            <input id="timerToggle" type="checkbox" checked>
+            タイマーを使用する
+          </label>
+          <label for="timerDuration">制限時間</label>
+          <select id="timerDuration">
+            <option value="30">30秒</option>
+            <option value="45">45秒</option>
+            <option value="60" selected>60秒</option>
+          </select>
+        </fieldset>
+      </div>
+
+      <div class="start-actions">
+        <button id="startButton" class="nav-button primary" type="button">クイズを開始</button>
+        <button id="showRankingStart" class="nav-button secondary" type="button">本日のランキング</button>
+      </div>
+    </section>
+
+    <section id="quizScreen" hidden>
+      <section class="progress-wrap" aria-label="進捗">
+        <div class="progress-meta">
+          <span id="progressText">問題 1 / 5</span>
+          <span id="progressPercent">20%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+      </section>
+
+      <section id="timerPanel" class="timer-panel" aria-live="polite">
+        <div class="timer-meta">
+          <span>グループ相談タイム</span>
+          <strong id="timerText">60秒</strong>
+        </div>
+        <div class="timer-track" aria-label="残り時間">
+          <div id="timerBar" class="timer-bar"></div>
+        </div>
+      </section>
+
+      <section class="question-card" aria-live="polite">
+        <p id="questionNumber" class="question-number">Q1</p>
+        <h2 id="questionText"></h2>
+        <div id="choices" class="choices"></div>
+
+        <details id="explanationBox" class="explanation-box" hidden>
+          <summary>解説・ワンポイント</summary>
+          <p id="explanationText"></p>
+        </details>
+
+        <div id="answerFeedback" class="answer-feedback" aria-live="assertive" hidden></div>
+      </section>
+
+      <nav class="navigation" aria-label="問題ナビゲーション">
+        <button id="prevButton" class="nav-button secondary" type="button">前へ</button>
+        <button id="nextButton" class="nav-button primary" type="button" disabled>次へ</button>
+      </nav>
+    </section>
+
+    <section id="result" class="result" hidden>
+      <p class="eyebrow">RESULT</p>
+      <div id="rankBadge" class="rank-badge"></div>
+      <h2 id="scoreText"></h2>
+      <p id="teamResultName" class="team-result-name"></p>
+      <p id="accuracyText" class="accuracy-text"></p>
+      <p id="submitStatus" class="submit-status" aria-live="polite"></p>
+      <div class="result-actions">
+        <button id="restartButton" class="nav-button primary" type="button">もう一度挑戦</button>
+        <button id="showRankingResult" class="nav-button secondary" type="button">本日のランキング</button>
+      </div>
+    </section>
+
+    <section id="rankingPanel" class="ranking-panel" hidden>
+      <div class="ranking-header">
+        <div>
+          <p class="eyebrow">TODAY'S RANKING</p>
+          <h2>本日のランキング</h2>
+        </div>
+        <button id="closeRanking" class="nav-button secondary" type="button">閉じる</button>
+      </div>
+      <ol id="rankingList" class="ranking-list"></ol>
+      <button id="resetRanking" class="reset-button" type="button">ランキングをリセット</button>
+    </section>
+  </main>
+
+  <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+
+  <script src="questions.js"></script>
+  <script src="quiz.js"></script>
+</body>
+</html>

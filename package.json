@@ -1,0 +1,12 @@
+{
+  "name": "tech-quiz-vercel-neon",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}

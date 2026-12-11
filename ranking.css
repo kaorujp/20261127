@@ -1,0 +1,64 @@
+.live-ranking-page {
+  display: block;
+  min-height: 100vh;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(49, 89, 217, 0.22), transparent 35%),
+    linear-gradient(135deg, #081326 0%, #17284d 100%);
+}
+
+.ranking-stage {
+  width: min(1400px, 100%);
+  min-height: calc(100vh - 48px);
+  margin: 0 auto;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-radius: 24px;
+  padding: clamp(24px, 4vw, 56px);
+  color: #fff;
+  background: rgba(8, 19, 38, 0.82);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.32);
+}
+
+.live-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.live-header h1 { margin: 0; font-size: clamp(38px, 6vw, 72px); }
+.live-header .eyebrow { color: #9eb7ff; font-size: clamp(14px, 2vw, 22px); }
+.live-session { margin: 10px 0 0; color: #cad5ee; font-size: clamp(18px, 2vw, 26px); }
+.live-actions { display: flex; gap: 10px; }
+.live-actions .utility-button,
+.live-actions .reset-button { min-height: 54px; font-size: 18px; }
+
+.live-status { margin: 24px 0 16px; color: #cbd6ed; font-size: 20px; }
+.live-ranking-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.live-ranking-item {
+  display: grid;
+  grid-template-columns: 84px minmax(220px, 1fr) 180px 220px;
+  align-items: center;
+  gap: 18px;
+  min-height: 92px;
+  border: 2px solid rgba(158, 183, 255, 0.32);
+  border-radius: 18px;
+  padding: 14px 22px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.live-ranking-item:first-child {
+  border-color: #ffd85a;
+  background: linear-gradient(90deg, rgba(255, 216, 90, 0.25), rgba(255, 255, 255, 0.08));
+}
+.live-place { display: grid; width: 62px; height: 62px; place-items: center; border-radius: 50%; color: #081326; background: #9eb7ff; font-size: 30px; font-weight: 900; }
+.live-ranking-item:first-child .live-place { background: #ffd85a; }
+.live-team { font-size: clamp(24px, 3vw, 42px); }
+.live-score { font-size: clamp(28px, 3.5vw, 48px); font-weight: 900; }
+.live-detail { color: #d1daf0; font-size: clamp(16px, 2vw, 24px); text-align: right; }
+.live-empty { padding: 60px 20px; border: 2px dashed rgba(255,255,255,.25); border-radius: 18px; text-align: center; color: #cad5ee; font-size: 32px; }
+
+@media (max-width: 760px) {
+  .live-ranking-page { padding: 8px; }
+  .ranking-stage { min-height: calc(100vh - 16px); padding: 16px; }
+  .live-header { display: grid; }
+  .live-actions { width: 100%; }
+  .live-actions button { flex: 1; }
+  .live-ranking-item { grid-template-columns: 56px 1fr; gap: 10px; padding: 12px; }
+  .live-place { width: 48px; height: 48px; font-size: 24px; }
+  .live-score { grid-column: 2; }
+  .live-detail { grid-column: 2; text-align: left; }
+}

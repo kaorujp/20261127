@@ -43,6 +43,17 @@ const closeRanking = document.getElementById("closeRanking");
 const resetRanking = document.getElementById("resetRanking");
 
 const RANKING_KEY = "techQuizRankingV1";
+const sessionCodeField = document.getElementById("sessionCodeField");
+const hostSetup = document.getElementById("hostSetup");
+const hostLoginButton = document.getElementById("hostLoginButton");
+const hostLoginDialog = document.getElementById("hostLoginDialog");
+const hostLoginForm = document.getElementById("hostLoginForm");
+const hostPinInput = document.getElementById("hostPinInput");
+const hostLoginStatus = document.getElementById("hostLoginStatus");
+const closeHostLogin = document.getElementById("closeHostLogin");
+const saveHostSettings = document.getElementById("saveHostSettings");
+const hostSettingsStatus = document.getElementById("hostSettingsStatus");
+
 let activeQuestions = [];
 let currentIndex = 0;
 let answers = {};
@@ -64,6 +75,80 @@ if (urlSession) {
   sessionCodeInput.value = sessionCode;
 } else {
   sessionCodeInput.value = sessionCode;
+}
+
+const hostMode = new URLSearchParams(window.location.search).get("host") === "1";
+let hostPin = hostMode ? (sessionStorage.getItem("techQuizHostPin") || "") : "";
+let quizSettings = {
+  course: "short",
+  shuffleEnabled: false,
+  timerEnabled: true,
+  timerSeconds: 60
+};
+
+sessionCodeField.hidden = !hostMode;
+hostLoginButton.hidden = !hostMode;
+hostSetup.hidden = !(hostMode && hostPin);
+showRankingStart.hidden = !hostMode;
+showRankingResult.hidden = !hostMode;
+
+function applySettings(settings) {
+  quizSettings = {
+    course: settings.course === "all" ? "all" : "short",
+    shuffleEnabled: Boolean(settings.shuffleEnabled),
+    timerEnabled: Boolean(settings.timerEnabled),
+    timerSeconds: [30, 45, 60].includes(Number(settings.timerSeconds))
+      ? Number(settings.timerSeconds)
+      : 60
+  };
+
+  const courseInput = document.querySelector(`input[name="course"][value="${quizSettings.course}"]`);
+  if (courseInput) courseInput.checked = true;
+  shuffleToggle.checked = quizSettings.shuffleEnabled;
+  timerToggle.checked = quizSettings.timerEnabled;
+  timerDuration.value = String(quizSettings.timerSeconds);
+}
+
+async function loadQuizSettings() {
+  try {
+    const response = await fetch(`/api/settings?session=${encodeURIComponent(sessionCode)}`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    applySettings(data.settings || quizSettings);
+  } catch (error) {
+    applySettings(quizSettings);
+  }
+}
+
+function getHostSettingsPayload() {
+  const course = document.querySelector('input[name="course"]:checked')?.value || "short";
+  return {
+    course,
+    shuffleEnabled: shuffleToggle.checked,
+    timerEnabled: timerToggle.checked,
+    timerSeconds: Number(timerDuration.value) || 60
+  };
+}
+
+async function saveHostSettingsToServer(pin) {
+  const settings = getHostSettingsPayload();
+  const response = await fetch(`/api/settings?session=${encodeURIComponent(sessionCode)}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-host-pin": pin
+    },
+    body: JSON.stringify({ ...settings, hostPin: pin })
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error || `HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+  applySettings(data.settings);
+  return data.settings;
 }
 
 function shuffleArray(items) {
@@ -314,17 +399,22 @@ restartButton.addEventListener("click", () => {
   confettiLayer.replaceChildren();
 });
 
-startButton.addEventListener("click", () => {
+startButton.addEventListener("click", async () => {
   teamName = teamNameInput.value.trim() || "グループ名未設定";
-  sessionCode = sessionCodeInput.value.trim() || "tech-default";
-  timerEnabled = timerToggle.checked;
-  timerSeconds = Number(timerDuration.value) || 60;
+  sessionCode = hostMode
+    ? (sessionCodeInput.value.trim() || "tech-default")
+    : sessionCode;
+
+  await loadQuizSettings();
+
+  timerEnabled = quizSettings.timerEnabled;
+  timerSeconds = quizSettings.timerSeconds;
   remainingSeconds = timerSeconds;
 
-  const course = document.querySelector('input[name="course"]:checked').value;
+  const course = quizSettings.course;
   activeQuestions = course === "short"
-    ? (shuffleToggle.checked ? shuffleArray(questions).slice(0, Math.min(5, questions.length)) : questions.slice(0, Math.min(5, questions.length)))
-    : (shuffleToggle.checked ? shuffleArray(questions) : [...questions]);
+    ? (quizSettings.shuffleEnabled ? shuffleArray(questions).slice(0, Math.min(5, questions.length)) : questions.slice(0, Math.min(5, questions.length)))
+    : (quizSettings.shuffleEnabled ? shuffleArray(questions) : [...questions]);
 
   currentIndex = 0;
   answers = {};
@@ -546,3 +636,64 @@ async function submitScore(record, rankTitle) {
     submitStatus.className = "submit-status error";
   }
 }
+
+hostLoginButton.addEventListener("click", () => {
+  hostLoginStatus.textContent = "";
+  hostPinInput.value = "";
+  hostLoginDialog.showModal();
+  hostPinInput.focus();
+});
+
+closeHostLogin.addEventListener("click", () => hostLoginDialog.close());
+
+hostLoginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const pin = hostPinInput.value.trim();
+  if (!pin) {
+    hostLoginStatus.textContent = "パスコードを入力してください。";
+    hostLoginStatus.className = "submit-status error";
+    return;
+  }
+
+  sessionCode = sessionCodeInput.value.trim() || "tech-default";
+  hostLoginStatus.textContent = "認証中...";
+
+  try {
+    await saveHostSettingsToServer(pin);
+    hostPin = pin;
+    sessionStorage.setItem("techQuizHostPin", pin);
+    hostSetup.hidden = false;
+    hostLoginStatus.textContent = "ホスト認証が完了しました。";
+    hostLoginStatus.className = "submit-status success";
+    hostLoginDialog.close();
+  } catch (error) {
+    hostLoginStatus.textContent = error.message === "Unauthorized"
+      ? "パスコードが違います。"
+      : "ホスト認証に失敗しました。";
+    hostLoginStatus.className = "submit-status error";
+  }
+});
+
+saveHostSettings.addEventListener("click", async () => {
+  if (!hostPin) {
+    hostSettingsStatus.textContent = "ホスト認証が必要です。";
+    hostSettingsStatus.className = "submit-status error";
+    return;
+  }
+
+  sessionCode = sessionCodeInput.value.trim() || "tech-default";
+  hostSettingsStatus.textContent = "設定を保存中...";
+
+  try {
+    await saveHostSettingsToServer(hostPin);
+    hostSettingsStatus.textContent = "開催回設定を保存しました。";
+    hostSettingsStatus.className = "submit-status success";
+  } catch (error) {
+    hostSettingsStatus.textContent = error.message === "Unauthorized"
+      ? "ホスト認証が無効です。再認証してください。"
+      : "設定の保存に失敗しました。";
+    hostSettingsStatus.className = "submit-status error";
+  }
+});
+
+loadQuizSettings();

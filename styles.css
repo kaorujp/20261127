@@ -231,6 +231,25 @@ h2 { font-size: clamp(20px, 3vw, 28px); line-height: 1.45; }
 .submit-status.success { color: #16804b; }
 .submit-status.error { color: #b91c2b; }
 
+.host-dialog {
+  width: min(420px, calc(100vw - 32px));
+  border: 0;
+  border-radius: 18px;
+  padding: 24px;
+  color: var(--ink);
+  box-shadow: 0 24px 70px rgba(20, 30, 60, 0.28);
+}
+.host-dialog::backdrop { background: rgba(8, 19, 38, 0.72); }
+.host-dialog form { display: grid; gap: 12px; }
+.host-dialog input {
+  min-height: 52px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+[hidden] { display: none !important; }
+
 @keyframes timer-pulse { from { transform: scale(1); } to { transform: scale(1.008); } }
 @keyframes confetti-fall { to { transform: translate(var(--drift), 105vh) rotate(720deg); } }
 

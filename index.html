@@ -11,7 +11,22 @@
     <button id="presentationButton" class="utility-button" type="button" aria-pressed="false">プレゼンモード</button>
     <button id="fullscreenButton" class="utility-button" type="button">全画面表示</button>
     <button id="muteButton" class="utility-button" type="button" aria-pressed="false">効果音 ON</button>
+    <button id="hostLoginButton" class="utility-button" type="button" hidden>ホスト認証</button>
   </div>
+
+  <dialog id="hostLoginDialog" class="host-dialog">
+    <form id="hostLoginForm" method="dialog">
+      <h2>ホスト認証</h2>
+      <p>司会者専用パスコードを入力してください。</p>
+      <label for="hostPinInput">パスコード</label>
+      <input id="hostPinInput" type="password" inputmode="numeric" autocomplete="current-password" maxlength="32">
+      <p id="hostLoginStatus" class="submit-status" aria-live="polite"></p>
+      <div class="start-actions">
+        <button class="nav-button primary" type="submit">認証</button>
+        <button id="closeHostLogin" class="nav-button secondary" type="button">閉じる</button>
+      </div>
+    </form>
+  </dialog>
 
   <main class="quiz-shell">
     <header class="quiz-header">
@@ -25,39 +40,43 @@
         <input id="teamName" type="text" maxlength="30" placeholder="例：テックチーム" autocomplete="off">
       </div>
 
-      <div class="team-field">
+      <div id="sessionCodeField" class="team-field">
         <label for="sessionCode">開催回コード</label>
         <input id="sessionCode" type="text" maxlength="64" placeholder="例：tech-2026" autocomplete="off">
       </div>
 
-      <div class="setup-grid">
-        <fieldset class="setup-card">
-          <legend>出題コース</legend>
-          <label><input type="radio" name="course" value="short" checked>ショートコース（5問）</label>
-          <label><input type="radio" name="course" value="all">全問コース</label>
-        </fieldset>
+      <div id="hostSetup" hidden>
+        <div class="setup-grid">
+          <fieldset class="setup-card">
+            <legend>出題コース</legend>
+            <label><input type="radio" name="course" value="short" checked>ショートコース（5問）</label>
+            <label><input type="radio" name="course" value="all">全問コース</label>
+          </fieldset>
 
-        <fieldset class="setup-card">
-          <legend>出題順</legend>
-          <label class="switch-label">
-            <input id="shuffleToggle" type="checkbox">
-            シャッフルする
-          </label>
-        </fieldset>
+          <fieldset class="setup-card">
+            <legend>出題順</legend>
+            <label class="switch-label">
+              <input id="shuffleToggle" type="checkbox">
+              シャッフルする
+            </label>
+          </fieldset>
 
-        <fieldset class="setup-card">
-          <legend>グループ相談タイマー</legend>
-          <label class="switch-label">
-            <input id="timerToggle" type="checkbox" checked>
-            タイマーを使用する
-          </label>
-          <label for="timerDuration">制限時間</label>
-          <select id="timerDuration">
-            <option value="30">30秒</option>
-            <option value="45">45秒</option>
-            <option value="60" selected>60秒</option>
-          </select>
-        </fieldset>
+          <fieldset class="setup-card">
+            <legend>グループ相談タイマー</legend>
+            <label class="switch-label">
+              <input id="timerToggle" type="checkbox" checked>
+              タイマーを使用する
+            </label>
+            <label for="timerDuration">制限時間</label>
+            <select id="timerDuration">
+              <option value="30">30秒</option>
+              <option value="45">45秒</option>
+              <option value="60" selected>60秒</option>
+            </select>
+          </fieldset>
+        </div>
+        <button id="saveHostSettings" class="nav-button secondary" type="button">開催回設定を保存</button>
+        <p id="hostSettingsStatus" class="submit-status" aria-live="polite"></p>
       </div>
 
       <div class="start-actions">

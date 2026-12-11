@@ -1,4 +1,5 @@
 const { Pool } = require("pg");
+const crypto = require("crypto");
 
 let pool;
 
@@ -19,6 +20,18 @@ function sendJson(res, statusCode, body) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.status(statusCode).json(body);
+}
+
+function authorized(req) {
+  const configuredPin = process.env.HOST_PIN || "1234";
+  const suppliedPin = String(
+    req.headers["x-host-pin"] || req.body?.hostPin || ""
+  ).trim();
+
+  if (!suppliedPin) return false;
+  const supplied = Buffer.from(suppliedPin);
+  const configured = Buffer.from(configuredPin);
+  return supplied.length === configured.length && crypto.timingSafeEqual(supplied, configured);
 }
 
 module.exports = async function handler(req, res) {
@@ -90,6 +103,8 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "DELETE") {
+      if (!authorized(req)) return sendJson(res, 401, { error: "Unauthorized" });
+
       const result = await db.query(
         "DELETE FROM quiz_results WHERE session_code = $1",
         [sessionCode]

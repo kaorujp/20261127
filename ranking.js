@@ -6,6 +6,7 @@ const liveStatus = document.getElementById("liveStatus");
 const liveRankingList = document.getElementById("liveRankingList");
 const fullscreenButton = document.getElementById("fullscreenRanking");
 const resetButton = document.getElementById("resetLiveRanking");
+const hostSetupLink = document.getElementById("hostSetupLink");
 
 liveSession.textContent = `開催回コード：${sessionCode}`;
 
@@ -91,15 +92,42 @@ document.addEventListener("fullscreenchange", () => {
 resetButton.addEventListener("click", async () => {
   if (!window.confirm(`開催回「${sessionCode}」のランキングをすべて削除しますか？`)) return;
 
+  if (!hostPin) {
+    hostPin = window.prompt("ホストパスコードを入力してください") || "";
+  }
+  if (!hostPin) return;
+
   try {
     const response = await fetch(`/api/scores?session=${encodeURIComponent(sessionCode)}`, {
-      method: "DELETE"
+      method: "DELETE",
+      headers: { "x-host-pin": hostPin },
+      body: JSON.stringify({ hostPin })
     });
+    if (response.status === 401) throw new Error("Unauthorized");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    sessionStorage.setItem("techQuizHostPin", hostPin);
     await fetchRanking();
   } catch (error) {
-    liveStatus.textContent = "ランキングのリセットに失敗しました。";
+    if (error.message === "Unauthorized") {
+      hostPin = "";
+      sessionStorage.removeItem("techQuizHostPin");
+      liveStatus.textContent = "ホスト認証に失敗しました。パスコードを確認してください。";
+    } else {
+      liveStatus.textContent = "ランキングのリセットに失敗しました。";
+    }
   }
+});
+
+const hostMode = params.get("host") === "1";
+let hostPin = hostMode ? (sessionStorage.getItem("techQuizHostPin") || "") : "";
+
+if (hostMode) {
+  resetButton.hidden = false;
+  hostSetupLink.hidden = false;
+}
+
+hostSetupLink.addEventListener("click", () => {
+  window.location.href = `/?session=${encodeURIComponent(sessionCode)}&host=1`;
 });
 
 fetchRanking();
